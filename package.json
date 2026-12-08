@@ -3,6 +3,9 @@
   "version": "1.5.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "node --check api/_db.js api/gallery.js api/upload.js api/feedback.js"
+  },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4"
   }
