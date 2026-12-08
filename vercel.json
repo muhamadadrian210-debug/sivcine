@@ -1,6 +1,11 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
   "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/fitur", "destination": "/fitur.html" },
+    { "source": "/upload", "destination": "/upload.html" },
+    { "source": "/unduh", "destination": "/unduh.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
