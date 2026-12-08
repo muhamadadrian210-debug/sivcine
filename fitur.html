@@ -6,8 +6,10 @@
   <title>Panduan Fitur SIVCINE v1.5.1 - Photo, Cinema &amp; Slo-Mo</title>
   <meta name="description" content="Panduan visual 16 fitur SIVCINE v1.5.1 satu per satu untuk mode Photo, Cinema, Slo-Mo, Pro Manual, LUT, dan Galeri Studio.">
   <meta name="theme-color" content="#0B0C0E">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="canonical" href="https://sivcine.vercel.app/fitur">
+  <link rel="alternate" hreflang="id" href="https://sivcine.vercel.app/fitur">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SIVCINE">
   <meta property="og:locale" content="id_ID">
@@ -22,6 +24,16 @@
   <meta name="twitter:title" content="Panduan 16 Fitur SIVCINE v1.5.1">
   <meta name="twitter:description" content="Satu fitur satu layar: panduan lengkap SIVCINE di mode Photo, Cinema, dan Slo-Mo.">
   <meta name="twitter:image" content="https://sivcine.vercel.app/assets/og-sivcine.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://sivcine.vercel.app/" },
+      { "@type": "ListItem", "position": 2, "name": "Panduan Fitur", "item": "https://sivcine.vercel.app/fitur" }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,7 +43,7 @@
   <header class="site-nav">
     <div class="nav-wrap">
       <div class="nav-pill">
-        <a href="index.html" class="wordmark" aria-label="SIVCINE Beranda">
+        <a href="/" class="wordmark" aria-label="SIVCINE Beranda">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
             <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/>
@@ -42,14 +54,14 @@
         </a>
 
         <nav class="nav-links" aria-label="Navigasi utama">
-          <a href="index.html">Beranda</a>
-          <a href="fitur.html" aria-current="page">Fitur &amp; Solusi</a>
-          <a href="upload.html">Upload Foto</a>
-          <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+          <a href="/">Beranda</a>
+          <a href="/fitur" aria-current="page">Fitur &amp; Solusi</a>
+          <a href="/upload">Upload Foto</a>
+          <a href="/unduh">Kalibrasi &amp; Unduh</a>
         </nav>
 
         <div class="nav-actions">
-          <a href="unduh.html" class="btn-primary btn-nav">Unduh v1.5</a>
+          <a href="/unduh" class="btn-primary btn-nav">Unduh v1.5</a>
           <button
             id="btn-menu-toggle"
             type="button"
@@ -68,10 +80,10 @@
       </div>
 
       <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Navigasi mobile" hidden>
-        <a href="index.html">Beranda</a>
-        <a href="fitur.html" aria-current="page">Fitur &amp; Solusi</a>
-        <a href="upload.html">Upload Foto</a>
-        <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+        <a href="/">Beranda</a>
+        <a href="/fitur" aria-current="page">Fitur &amp; Solusi</a>
+        <a href="/upload">Upload Foto</a>
+        <a href="/unduh">Kalibrasi &amp; Unduh</a>
       </nav>
     </div>
   </header>
@@ -331,7 +343,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>SIVCINE v1.5.1 oleh PT Sivilize Corp Indonesia</span>
-      <a href="unduh.html" class="footer-cta">Unduh APK v1.5.1</a>
+      <a href="/unduh" class="footer-cta">Unduh APK v1.5.1</a>
     </div>
   </footer>
 

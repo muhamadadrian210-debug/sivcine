@@ -6,8 +6,11 @@
   <title>SIVCINE v1.5.1 - Kamera Optik, Live Photo &amp; Cinema Engine Android</title>
   <meta name="description" content="SIVCINE adalah aplikasi kamera Android dengan Smart Island HUD, Live Photo hold-to-play, bokeh optik natural, Pro Manual ISO/Shutter, dan 16 sensor LUT.">
   <meta name="theme-color" content="#0B0C0E">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="canonical" href="https://sivcine.vercel.app/">
+  <link rel="alternate" hreflang="id" href="https://sivcine.vercel.app/">
+  <link rel="alternate" hreflang="x-default" href="https://sivcine.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SIVCINE">
   <meta property="og:locale" content="id_ID">
@@ -26,23 +29,104 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SIVCINE",
-    "operatingSystem": "Android 8.0+",
-    "applicationCategory": "PhotographyApplication",
-    "softwareVersion": "1.5.1",
-    "url": "https://sivcine.vercel.app/",
-    "downloadUrl": "https://github.com/muhamadadrian210-debug/sivcine/releases/download/v1.5.1/app-debug.apk",
-    "image": "https://sivcine.vercel.app/assets/og-sivcine.jpg",
-    "publisher": {
-      "@type": "Organization",
-      "name": "PT Sivilize Corp Indonesia"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "IDR"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://sivcine.vercel.app/#org",
+        "name": "PT Sivilize Corp Indonesia",
+        "url": "https://sivilizecorp.com",
+        "sameAs": [
+          "https://sivilizecorp.com/ecosystem",
+          "https://github.com/muhamadadrian210-debug/sivcine"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://sivcine.vercel.app/#website",
+        "name": "SIVCINE",
+        "url": "https://sivcine.vercel.app/",
+        "inLanguage": "id-ID",
+        "publisher": { "@id": "https://sivcine.vercel.app/#org" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sivcine.vercel.app/#app",
+        "name": "SIVCINE",
+        "alternateName": "SIVCINE Kamera Android",
+        "operatingSystem": "Android 8.0+",
+        "applicationCategory": "PhotographyApplication",
+        "softwareVersion": "1.5.1",
+        "url": "https://sivcine.vercel.app/",
+        "downloadUrl": "https://github.com/muhamadadrian210-debug/sivcine/releases/download/v1.5.1/app-debug.apk",
+        "image": "https://sivcine.vercel.app/assets/og-sivcine.jpg",
+        "screenshot": [
+          "https://sivcine.vercel.app/assets/screens/01-main-hud.webp",
+          "https://sivcine.vercel.app/assets/screens/03-pro-manual.webp",
+          "https://sivcine.vercel.app/assets/screens/04-lut-sheet.webp",
+          "https://sivcine.vercel.app/assets/screens/16-studio-edit.webp"
+        ],
+        "featureList": [
+          "Camera2 API & OpenGL ES 3.0 3D LUT Color Grading",
+          "Bokeh Optik Natural 2-Pass (f/1.4 - f/16)",
+          "Live Photo Hold-to-Play & QuickTake Video",
+          "Pro Manual ISO, Shutter Speed, Manual Focus & RAW DNG",
+          "Impor LUT .cube & Resep Warna SIV1",
+          "Galeri In-App SIVCINE & Studio Edit Cepat"
+        ],
+        "publisher": { "@id": "https://sivcine.vercel.app/#org" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://sivcine.vercel.app/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Apa itu aplikasi kamera SIVCINE?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SIVCINE adalah aplikasi kamera sinematik Android buatan PT Sivilize Corp Indonesia yang berjalan di atas Camera2 API dan OpenGL ES 3.0 dengan 3D LUT real-time, bokeh optik natural, Live Photo, Pro Manual, dan Galeri Studio."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "HP Android apa saja yang mendukung SIVCINE v1.5.1?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SIVCINE mendukung Android 8.0 ke atas dengan dukungan OpenGL ES 3.0 dan Camera2 API, termasuk Xiaomi, Redmi, Poco, Samsung, Vivo, Oppo, Realme, dan Google Pixel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Kenapa bokeh SIVCINE terlihat lebih natural dibanding mode potret bawaan HP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SIVCINE memakai pipeline 2-pass optical disc bokeh dengan kurva bukaan optik, gradien bidang fokus, dan mask bilateral halus tanpa sharpening berlebihan sehingga pinggiran subjek tidak terlihat seperti tempelan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Apakah SIVCINE mendukung Live Photo, Pro Manual, dan impor file LUT .cube?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ya. SIVCINE mendukung Live Photo hold-to-play 2 detik, QuickTake video, kontrol manual ISO/Shutter/MF dengan Focus Peaking dan Zebra, serta impor file LUT .cube dan resep warna SIV1."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Di mana link resmi untuk mengunduh APK SIVCINE v1.5.1?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "File APK resmi SIVCINE v1.5.1 tersedia di halaman unduhan https://sivcine.vercel.app/unduh yang terhubung langsung ke GitHub Release PT Sivilize Corp Indonesia."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +138,7 @@
   <header class="site-nav">
     <div class="nav-wrap">
       <div class="nav-pill">
-        <a href="index.html" class="wordmark" aria-label="SIVCINE Beranda">
+        <a href="/" class="wordmark" aria-label="SIVCINE Beranda">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
             <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/>
@@ -65,14 +149,14 @@
         </a>
 
         <nav class="nav-links" aria-label="Navigasi utama">
-          <a href="index.html" aria-current="page">Beranda</a>
-          <a href="fitur.html">Fitur &amp; Solusi</a>
-          <a href="upload.html">Upload Foto</a>
-          <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+          <a href="/" aria-current="page">Beranda</a>
+          <a href="/fitur">Fitur &amp; Solusi</a>
+          <a href="/upload">Upload Foto</a>
+          <a href="/unduh">Kalibrasi &amp; Unduh</a>
         </nav>
 
         <div class="nav-actions">
-          <a href="unduh.html" class="btn-primary btn-nav">Unduh v1.5</a>
+          <a href="/unduh" class="btn-primary btn-nav">Unduh v1.5</a>
           <button
             id="btn-menu-toggle"
             type="button"
@@ -91,10 +175,10 @@
       </div>
 
       <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Navigasi mobile" hidden>
-        <a href="index.html" aria-current="page">Beranda</a>
-        <a href="fitur.html">Fitur &amp; Solusi</a>
-        <a href="upload.html">Upload Foto</a>
-        <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+        <a href="/" aria-current="page">Beranda</a>
+        <a href="/fitur">Fitur &amp; Solusi</a>
+        <a href="/upload">Upload Foto</a>
+        <a href="/unduh">Kalibrasi &amp; Unduh</a>
       </nav>
     </div>
   </header>
@@ -104,10 +188,10 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1>Kontrol kamera optik penuh untuk ponsel Android.</h1>
-          <p>Live Photo hold-to-play, bokeh 3-pass, Pro Manual, dan 16 sensor LUT.</p>
+          <p>Live Photo hold-to-play, bokeh optik natural, Pro Manual, dan 16 sensor LUT.</p>
           <div class="hero-actions">
-            <a href="unduh.html" class="btn-primary">Kalibrasi &amp; Unduh v1.5</a>
-            <a href="fitur.html" class="btn-secondary">Lihat Fitur &amp; Solusi</a>
+            <a href="/unduh" class="btn-primary">Kalibrasi &amp; Unduh v1.5</a>
+            <a href="/fitur" class="btn-secondary">Lihat Fitur &amp; Solusi</a>
           </div>
           <div class="lens-barrel-scale" aria-label="Ringkasan parameter utama SIVCINE">
             <span><strong>24</strong> mode fisik</span>
@@ -127,7 +211,7 @@
               id="vf-sample-photo"
               class="vf-photo"
               src="samples/glass-real.jpg"
-              alt="Foto asli gelas minuman malam diambil langsung dengan SIVCINE mode Portrait f/1.8 menggunakan bokeh optik 3-pass"
+              alt="Foto asli gelas minuman malam diambil langsung dengan SIVCINE mode Portrait f/1.8 menggunakan bokeh optik natural"
               width="1080"
               height="1920"
             >
@@ -158,7 +242,7 @@
             <h2>Etalase komunitas SIVCINE</h2>
             <p>Karya pilihan anggota komunitas lengkap dengan akun sosial media mereka.</p>
           </div>
-          <a href="upload.html" class="btn-secondary">Upload karya &amp; lihat semua</a>
+          <a href="/upload" class="btn-secondary">Upload karya &amp; lihat semua</a>
         </div>
 
         <div id="home-community-grid" class="gallery-showcase-grid">
@@ -183,23 +267,54 @@
         </div>
 
         <div class="hub-grid">
-          <a href="fitur.html" class="hub-card">
+          <a href="/fitur" class="hub-card">
             <h3>Fitur, Kegunaan &amp; Solusi</h3>
             <p>Pelajari cara SIVCINE membereskan kulit plastik, bokeh bocor, lensa 0.6x terkunci, hingga alat Pro Manual tanpa membanjiri file foto.</p>
             <span class="hub-link">Buka halaman fitur</span>
           </a>
 
-          <a href="upload.html" class="hub-card">
+          <a href="/upload" class="hub-card">
             <h3>Upload Foto ke Galeri Web</h3>
             <p>Unggah jepretan terbaik Anda lengkap dengan tipe HP, nama LUT, dan @username kreator ke etalase galeri SIVCINE.</p>
             <span class="hub-link">Upload foto sekarang</span>
           </a>
 
-          <a href="unduh.html" class="hub-card">
+          <a href="/unduh" class="hub-card">
             <h3>Kalibrasi &amp; Unduh APK v1.5</h3>
             <p>Cek profil OpenGL ES perangkat Anda, unduh build standalone v1.5.1 dengan Live Photo, dan ikuti panduan pasang tiga langkah.</p>
             <span class="hub-link">Buka halaman unduhan</span>
           </a>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Pertanyaan umum seputar SIVCINE</h2>
+          <p>Jawaban singkat tentang fitur kamera, kompatibilitas HP Android, dan cara unduh resmi.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Apa itu aplikasi kamera SIVCINE?</summary>
+            <p>SIVCINE adalah aplikasi kamera sinematik Android buatan PT Sivilize Corp Indonesia yang berjalan di atas Camera2 API dan OpenGL ES 3.0 dengan 3D LUT real-time, bokeh optik natural, Live Photo, Pro Manual, dan Galeri Studio.</p>
+          </details>
+          <details class="faq-item">
+            <summary>HP Android apa saja yang mendukung SIVCINE v1.5.1?</summary>
+            <p>SIVCINE mendukung Android 8.0 ke atas dengan dukungan OpenGL ES 3.0 dan Camera2 API, termasuk Xiaomi, Redmi, Poco, Samsung, Vivo, Oppo, Realme, dan Google Pixel.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Kenapa bokeh SIVCINE terlihat lebih natural dibanding mode potret bawaan HP?</summary>
+            <p>SIVCINE memakai pipeline 2-pass optical disc bokeh dengan kurva bukaan optik, gradien bidang fokus, dan mask bilateral halus tanpa sharpening berlebihan sehingga pinggiran subjek tidak terlihat seperti tempelan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah SIVCINE mendukung Live Photo, Pro Manual, dan impor file LUT .cube?</summary>
+            <p>Ya. SIVCINE mendukung Live Photo hold-to-play 2 detik, QuickTake video, kontrol manual ISO/Shutter/MF dengan Focus Peaking dan Zebra, serta impor file LUT .cube dan resep warna SIV1.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Di mana link resmi untuk mengunduh APK SIVCINE v1.5.1?</summary>
+            <p>File APK resmi SIVCINE v1.5.1 tersedia di halaman <a href="/unduh">Kalibrasi &amp; Unduh</a> yang terhubung langsung ke GitHub Release PT Sivilize Corp Indonesia.</p>
+          </details>
         </div>
       </div>
     </section>
