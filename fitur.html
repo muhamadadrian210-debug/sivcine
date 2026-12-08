@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitur &amp; Solusi - SIVCINE v1.5</title>
+  <meta name="description" content="Daftar lengkap fitur kamera SIVCINE v1.5, fungsi tiap kontrol, dan masalah kamera Android yang diselesaikan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-wrap">
+      <div class="nav-pill">
+        <a href="index.html" class="wordmark" aria-label="SIVCINE Beranda">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="12" y1="2.5" x2="12" y2="6" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="12" y1="18" x2="12" y2="21.5" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+          <span>SIVCINE</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="index.html">Beranda</a>
+          <a href="fitur.html" aria-current="page">Fitur &amp; Solusi</a>
+          <a href="upload.html">Upload Foto</a>
+          <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="unduh.html" class="btn-primary btn-nav">Unduh v1.5</a>
+          <button
+            id="btn-menu-toggle"
+            type="button"
+            class="nav-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="Buka menu navigasi"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="4" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Navigasi mobile" hidden>
+        <a href="index.html">Beranda</a>
+        <a href="fitur.html" aria-current="page">Fitur &amp; Solusi</a>
+        <a href="upload.html">Upload Foto</a>
+        <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="wrap">
+        <h1>Masalah kamera &amp; solusi di SIVCINE v1.5</h1>
+        <p>Semua fitur berjalan langsung di Camera2 API dan OpenGL ES 3.0.</p>
+      </div>
+    </section>
+
+    <section id="solusi" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Kendala kamera bawaan yang dibereskan</h2>
+        </div>
+        <div class="problem-grid">
+          <article class="problem-item">
+            <h3>Kulit plastik dan penajaman berlebihan</h3>
+            <p class="problem-cause">
+              Kamera bawaan memaksakan sharpening agresif yang menghilangkan tekstur alami objek, kaca, maupun wajah.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> Mematikan sharpening digital (EDGE_MODE_OFF, NR minimal) dan menerapkan LUT 3D 17x17x17 langsung di GPU.
+            </p>
+          </article>
+
+          <article class="problem-item">
+            <h3>Bokeh digital bocor di tepi objek</h3>
+            <p class="problem-cause">
+              Blur potret instan sering memotong sedotan, kaca gelas, atau rambut secara kasar saat subjek bergerak tipis.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> 3-Pass Optical Disc Bokeh dipadukan 9-tap Edge-Aware Joint Bilateral Mask dan filter hysteresis tiga frame.
+            </p>
+          </article>
+
+          <article class="problem-item">
+            <h3>Momen gerak hilang karena foto diam</h3>
+            <p class="problem-cause">
+              Kamera pihak ketiga umumnya tidak memiliki Live Photo berpenanda galeri atau pemutar sentuh tahan seperti iPhone.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> Live Photo merekam klip gerak 2 detik berpasangan dengan foto, bertanda LIVE di Galeri, dan diputar saat ditekan lama.
+            </p>
+          </article>
+
+          <article class="problem-item">
+            <h3>Lensa 0.6x disembunyikan dan buram malam hari</h3>
+            <p class="problem-cause">
+              Sistem seperti HyperOS menyembunyikan ID lensa ultrawide, sementara sensor 8MP ultrawide mudah noise di kondisi redup.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> CapabilityProber memindai ID auxiliary 0.6x, menyalakan denoise ISP khusus ultrawide, plus Night Boost+.
+            </p>
+          </article>
+
+          <article class="problem-item">
+            <h3>Alat monitor pro ikut terekam ke hasil akhir</h3>
+            <p class="problem-cause">
+              Tampilan viewfinder sering penuh tombol berantakan, sementara garis fokus dan peringatan silau rawan menempel di file.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> Smart Island HUD menjaga layar lapang, sedangkan Focus Peaking dan Zebra hanya dirender ke layar pratinjau.
+            </p>
+          </article>
+
+          <article class="problem-item">
+            <h3>Harus bolak-balik aplikasi untuk cek atau hapus</h3>
+            <p class="problem-cause">
+              Mengulas jepretan, membuang foto gagal, atau mencoba LUT berbeda sering memaksa keluar dari aplikasi kamera.
+            </p>
+            <p class="problem-fix">
+              <strong>Solusi SIVCINE:</strong> Galeri in-app 3 kolom dengan pemutar video, pemutar Live Photo, hapus permanen, dan Studio Edit Cepat.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="fitur" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Katalog fitur lengkap SIVCINE v1.5</h2>
+          <p>Gunakan tab kategori di bawah untuk melihat kegunaan dan masalah yang diselesaikan tiap fitur.</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter kategori fitur">
+          <button type="button" class="filter-tab" data-cat="all" role="tab" aria-selected="true">Semua Fitur</button>
+          <button type="button" class="filter-tab" data-cat="optics" role="tab" aria-selected="false">Optik &amp; Warna</button>
+          <button type="button" class="filter-tab" data-cat="live" role="tab" aria-selected="false">Live &amp; Video</button>
+          <button type="button" class="filter-tab" data-cat="pro" role="tab" aria-selected="false">Pro &amp; Assist</button>
+          <button type="button" class="filter-tab" data-cat="gallery" role="tab" aria-selected="false">Galeri &amp; Kreatif</button>
+        </div>
+
+        <div id="feature-grid" class="feature-grid">
+          <article class="feature-card" data-cat="live">
+            <h3>Live Photo &amp; Hold-to-Play</h3>
+            <p><strong>Kegunaan:</strong> Mengambil foto sekaligus klip gerak 2 detik berpasangan dan memutarnya saat ditekan lama di Galeri SIVCINE.</p>
+            <p><strong>Solusi:</strong> Momen singkat sebelum dan sesudah shutter tidak terlewat lagi.</p>
+            <span class="feature-tag">Live &amp; Video</span>
+          </article>
+
+          <article class="feature-card" data-cat="live">
+            <h3>QuickTake Video</h3>
+            <p><strong>Kegunaan:</strong> Menahan tombol shutter foto di atas 380ms untuk langsung merekam video sampai jari dilepas.</p>
+            <p><strong>Solusi:</strong> Rekam kejadian mendadak tanpa perlu pindah mode ke Cinema.</p>
+            <span class="feature-tag">Live &amp; Video</span>
+          </article>
+
+          <article class="feature-card" data-cat="pro">
+            <h3>Smart Island HUD &amp; Quick Drawer</h3>
+            <p><strong>Kegunaan:</strong> Kapsul atas ringkas untuk resolusi, flash, LIVE, stabilizer, bokeh, serta laci alat yang bisa digeser mulus.</p>
+            <p><strong>Solusi:</strong> Viewfinder tetap bersih tanpa deretan ikon menumpuk atau kepotong.</p>
+            <span class="feature-tag">Pro &amp; Assist</span>
+          </article>
+
+          <article class="feature-card" data-cat="optics">
+            <h3>3-Pass Optical Disc Bokeh (f/1.4-f/16)</h3>
+            <p><strong>Kegunaan:</strong> Mengatur bukaan blur latar real-time di GPU dan mendukung tap atau double-tap rack focus.</p>
+            <p><strong>Solusi:</strong> Transisi blur lembut mengikuti tepi objek tanpa potongan kasar.</p>
+            <span class="feature-tag">Optik &amp; Warna</span>
+          </article>
+
+          <article class="feature-card" data-cat="optics">
+            <h3>16 Sensor LUT + Impor .cube</h3>
+            <p><strong>Kegunaan:</strong> Profil warna Sony S-Cinetone, Venice 2, Canon, Hasselblad, Ricoh, RED, ARRI, Leica, Fuji, Kodak, plus file .cube pribadi.</p>
+            <p><strong>Solusi:</strong> Tone warna filmik langsung jadi dari kamera tanpa grading ulang.</p>
+            <span class="feature-tag">Optik &amp; Warna</span>
+          </article>
+
+          <article class="feature-card" data-cat="optics">
+            <h3>Match Color (Auto-LUT Referensi)</h3>
+            <p><strong>Kegunaan:</strong> Memilih foto dari galeri agar kurva shadow, midtone, dan highlight diekstrak menjadi LUT 3D aktif.</p>
+            <p><strong>Solusi:</strong> Tiru karakter warna foto atau film favorit dalam hitungan detik.</p>
+            <span class="feature-tag">Optik &amp; Warna</span>
+          </article>
+
+          <article class="feature-card" data-cat="optics">
+            <h3>Lensa 0.6x Ultrawide + Zoom Slide Halus</h3>
+            <p><strong>Kegunaan:</strong> Membuka akses sensor 0.6x serta menggeser pil zoom 0.6x / 1x / 2x satu tangan dengan halus.</p>
+            <p><strong>Solusi:</strong> Menembus pembatasan lensa ultrawide di HyperOS dan menghindari zoom patah.</p>
+            <span class="feature-tag">Optik &amp; Warna</span>
+          </article>
+
+          <article class="feature-card" data-cat="live">
+            <h3>Stabilizer OFF / EIS / 360° Horizon Lock</h3>
+            <p><strong>Kegunaan:</strong> Memilih peredam guncangan gyro EIS, kunci horizontal 360 derajat, atau OFF untuk tripod.</p>
+            <p><strong>Solusi:</strong> Video genggam sambil jalan tetap rata tanpa goyang atau miring.</p>
+            <span class="feature-tag">Live &amp; Video</span>
+          </article>
+
+          <article class="feature-card" data-cat="pro">
+            <h3>Pro Manual (ISO, Shutter, Manual Focus)</h3>
+            <p><strong>Kegunaan:</strong> Mengunci ISO 50-3200, shutter 1/4s-1/2000s, dan fokus manual dari jarak dekat ke tak terhingga.</p>
+            <p><strong>Solusi:</strong> Eksposur dan titik fokus tidak berubah sendiri di tengah adegan.</p>
+            <span class="feature-tag">Pro &amp; Assist</span>
+          </article>
+
+          <article class="feature-card" data-cat="pro">
+            <h3>Focus Peaking &amp; Zebra Stripes</h3>
+            <p><strong>Kegunaan:</strong> Menandai tepi paling tajam dengan warna hijau dan area overexposure dengan garis miring di preview saja.</p>
+            <p><strong>Solusi:</strong> Pastikan fokus akurat dan hindari langit putih pecah tanpa mengotori file hasil.</p>
+            <span class="feature-tag">Pro &amp; Assist</span>
+          </article>
+
+          <article class="feature-card" data-cat="pro">
+            <h3>Live Histogram 16-Bin &amp; Split Compare B/A</h3>
+            <p><strong>Kegunaan:</strong> Grafik sebaran cahaya real-time serta pembelah layar kiri asli vs kanan hasil LUT dan bokeh.</p>
+            <p><strong>Solusi:</strong> Mencegah hasil terlalu gelap atau silau sekaligus membandingkan warna sebelum jepret.</p>
+            <span class="feature-tag">Pro &amp; Assist</span>
+          </article>
+
+          <article class="feature-card" data-cat="optics">
+            <h3>Night Boost+ 1-Tap &amp; White Balance</h3>
+            <p><strong>Kegunaan:</strong> Mengangkat bayangan gelap tanpa membakar lampu sekaligus menggeser suhu warna hangat atau sejuk.</p>
+            <p><strong>Solusi:</strong> Foto kafe malam dan ruangan lampu kuning tetap bersih dan natural.</p>
+            <span class="feature-tag">Optik &amp; Warna</span>
+          </article>
+
+          <article class="feature-card" data-cat="live">
+            <h3>Anamorphic Desqueeze (1.33x / 1.55x) &amp; Reels Safe</h3>
+            <p><strong>Kegunaan:</strong> Melebarkan pratinjau lensa anamorphic eksternal dan menampilkan batas aman UI TikTok/Reels.</p>
+            <p><strong>Solusi:</strong> Rasio layar lebar langsung terbaca dan subjek tidak tertutup tombol media sosial.</p>
+            <span class="feature-tag">Live &amp; Video</span>
+          </article>
+
+          <article class="feature-card" data-cat="live">
+            <h3>Time-Lapse (1s/2s/5s) &amp; AI Center-Lock</h3>
+            <p><strong>Kegunaan:</strong> Memotret interval otomatis dan mengunci posisi subjek tetap di tengah memakai deteksi ML Kit.</p>
+            <p><strong>Solusi:</strong> Rekam pergerakan awan atau subjek bergerak tetap rapi di tengah frame.</p>
+            <span class="feature-tag">Live &amp; Video</span>
+          </article>
+
+          <article class="feature-card" data-cat="gallery">
+            <h3>Galeri In-App SIVCINE &amp; Fitur Hapus</h3>
+            <p><strong>Kegunaan:</strong> Grid 3 kolom berpenanda LIVE dan VIDEO, pemutar video dalam aplikasi, serta hapus permanen.</p>
+            <p><strong>Solusi:</strong> Tinjau dan bersihkan hasil gagal langsung di dalam aplikasi tanpa bolak-balik galeri.</p>
+            <span class="feature-tag">Galeri &amp; Kreatif</span>
+          </article>
+
+          <article class="feature-card" data-cat="gallery">
+            <h3>Studio Edit Cepat, EXIF Frame &amp; Watermark</h3>
+            <p><strong>Kegunaan:</strong> Ganti LUT dari galeri, pasang bingkai putih dengan @username kreator, serta stempel tanggal analog.</p>
+            <p><strong>Solusi:</strong> Foto langsung siap unggah lengkap dengan identitas kreator dan info lensa.</p>
+            <span class="feature-tag">Galeri &amp; Kreatif</span>
+          </article>
+
+          <article class="feature-card" data-cat="gallery">
+            <h3>Film Roll 12-Shot &amp; Share Resep SIV1</h3>
+            <p><strong>Kegunaan:</strong> Gabungkan 12 jepretan menjadi contact sheet 3x4 dan salin atau impor resep warna lewat teks.</p>
+            <p><strong>Solusi:</strong> Mempermudah arsip roll foto 35mm dan berbagi setup warna antar pengguna.</p>
+            <span class="feature-tag">Galeri &amp; Kreatif</span>
+          </article>
+
+          <article class="feature-card" data-cat="pro">
+            <h3>RAW DNG 12-Bit, UHD 4K &amp; Overheat Guard</h3>
+            <p><strong>Kegunaan:</strong> Ekspor file mentah DNG, snapshot UHD 4K, dan pantau suhu baterai di atas 43°C serta sisa memori.</p>
+            <p><strong>Solusi:</strong> Menjaga fleksibilitas editing mentah dan mencegah rekaman berhenti mendadak.</p>
+            <span class="feature-tag">Pro &amp; Assist</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>SIVCINE v1.5.0 oleh PT Sivilize Corp Indonesia</span>
+      <a href="unduh.html" class="footer-cta">Unduh APK v1.5.0</a>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

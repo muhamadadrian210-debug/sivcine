@@ -138,6 +138,12 @@ button:disabled,
   background-color: var(--surface-raised);
 }
 
+.nav-links a[aria-current="page"],
+.mobile-nav-panel a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -377,8 +383,226 @@ button:disabled,
 
 /* Sections */
 .section-band {
-  padding: 72px 0;
+  padding: 64px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.page-intro {
+  padding: 48px 0 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-intro h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  line-height: 1.12;
+  max-width: 24ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+.page-intro p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.hub-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.hub-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.hub-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hub-link {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.footer-cta {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Upload Foto Workbench & Etalase Galeri */
+.upload-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 24px;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.dropzone.is-dragover,
+.dropzone:hover {
+  border-color: var(--accent);
+  background-color: var(--surface-raised);
+}
+
+.dropzone-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.dropzone-title {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.dropzone-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.upload-preview-img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.upload-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.upload-status {
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.gallery-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.gallery-card {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-card img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.gallery-card-meta {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gallery-card-meta h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.gallery-card-meta p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.gallery-lut {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.gallery-delete-btn {
+  margin-top: 8px;
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.gallery-delete-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .section-head {
@@ -386,7 +610,8 @@ button:disabled,
   margin-bottom: 32px;
 }
 
-.section-head h2 {
+.section-head h2,
+#kalibrasi .section-head h1 {
   margin: 0 0 12px;
   font-family: var(--font-display);
   font-weight: 500;
@@ -684,7 +909,9 @@ button:disabled,
 }
 
 @media (max-width: 960px) {
-  .feature-grid {
+  .feature-grid,
+  .hub-grid,
+  .gallery-showcase-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -693,8 +920,11 @@ button:disabled,
   .hero-grid,
   .problem-grid,
   .workbench,
+  .upload-layout,
   .install-list,
-  .feature-grid {
+  .feature-grid,
+  .hub-grid,
+  .gallery-showcase-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -721,6 +951,8 @@ button:disabled,
   .iris-svg,
   .lut-chip,
   .filter-tab,
+  .hub-card,
+  .dropzone,
   .nav-links a {
     transition: none;
   }

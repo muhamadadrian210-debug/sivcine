@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Foto Komunitas - SIVCINE v1.5</title>
+  <meta name="description" content="Unggah hasil foto terbaik dari aplikasi SIVCINE beserta tipe HP dan LUT yang dipakai ke etalase galeri web SIVCINE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-wrap">
+      <div class="nav-pill">
+        <a href="index.html" class="wordmark" aria-label="SIVCINE Beranda">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="12" y1="2.5" x2="12" y2="6" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="12" y1="18" x2="12" y2="21.5" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+          <span>SIVCINE</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="index.html">Beranda</a>
+          <a href="fitur.html">Fitur &amp; Solusi</a>
+          <a href="upload.html" aria-current="page">Upload Foto</a>
+          <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="unduh.html" class="btn-primary btn-nav">Unduh v1.5</a>
+          <button
+            id="btn-menu-toggle"
+            type="button"
+            class="nav-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="Buka menu navigasi"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="4" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Navigasi mobile" hidden>
+        <a href="index.html">Beranda</a>
+        <a href="fitur.html">Fitur &amp; Solusi</a>
+        <a href="upload.html" aria-current="page">Upload Foto</a>
+        <a href="unduh.html">Kalibrasi &amp; Unduh</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="wrap">
+        <h1>Upload foto karya SIVCINE</h1>
+        <p>Unggah jepretan SIVCINE Anda ke pratinjau galeri web. Sinkronisasi cloud AI aktif pada Fase 3.</p>
+      </div>
+    </section>
+
+    <section class="section-band">
+      <div class="wrap">
+        <form id="upload-form" class="upload-layout" novalidate>
+          <div class="upload-left">
+            <label for="photo-input" id="dropzone" class="dropzone" tabindex="0">
+              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <div id="dropzone-placeholder" class="dropzone-placeholder">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 16V4M12 4L7 9M12 4L17 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 17V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span class="dropzone-title">Pilih atau tarik foto ke sini</span>
+                <span id="upload-meta-label" class="dropzone-meta">JPG, PNG, atau WebP maksimal 15 MB</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="upload-right">
+            <div class="field-group">
+              <label for="creator-handle">Username Kreator</label>
+              <input id="creator-handle" class="field-input" type="text" maxlength="32" placeholder="@adrian" required>
+            </div>
+
+            <div class="field-group">
+              <label for="upload-device">Tipe HP yang dipakai</label>
+              <input id="upload-device" class="field-input" type="text" maxlength="48" placeholder="Redmi Note 14 Pro 5G" required>
+            </div>
+
+            <div class="field-group">
+              <label for="upload-lut">LUT &amp; Mode Kamera</label>
+              <select id="upload-lut" class="field-input">
+                <option value="Portrait f/1.8 - Fuji Eterna">Portrait f/1.8 - Fuji Eterna</option>
+                <option value="ARRI LogC Natural">ARRI LogC Natural</option>
+                <option value="Sony S-Cinetone">Sony S-Cinetone</option>
+                <option value="Sony Venice 2">Sony Venice 2</option>
+                <option value="Leica Urban">Leica Urban</option>
+                <option value="Leica Mono">Leica Mono</option>
+                <option value="Canon EOS Color">Canon EOS Color</option>
+                <option value="Hasselblad HNCS">Hasselblad HNCS</option>
+                <option value="Ricoh GR Positive">Ricoh GR Positive</option>
+                <option value="RED IPP2 Cine">RED IPP2 Cine</option>
+                <option value="CineStill 800T">CineStill 800T</option>
+                <option value="Kodak 2383">Kodak 2383</option>
+                <option value="A24 Cold">A24 Cold</option>
+                <option value="Match Color / Custom .cube">Match Color / Custom .cube</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="upload-caption">Catatan singkat (opsional)</label>
+              <input id="upload-caption" class="field-input" type="text" maxlength="90" placeholder="Misal: Foto malam f/1.8 tanpa edit tambahan">
+            </div>
+
+            <div class="upload-actions">
+              <button type="submit" class="btn-primary">Tampilkan di Galeri</button>
+              <span id="upload-status" class="upload-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Etalase Galeri SIVCINE</h2>
+          <p>Foto unggulan asli dari SIVCINE serta hasil unggahan Anda di sesi browser ini.</p>
+        </div>
+
+        <div id="community-gallery-grid" class="gallery-showcase-grid">
+          <article class="gallery-card">
+            <img src="samples/glass-real.jpg" alt="Foto gelas kafe malam SIVCINE Portrait f/1.8" width="1080" height="1920">
+            <div class="gallery-card-meta">
+              <h3>@adrian</h3>
+              <p>Redmi Note 14 Pro 5G</p>
+              <span class="gallery-lut">Portrait f/1.8 (Sampel Resmi)</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>SIVCINE v1.5.0 oleh PT Sivilize Corp Indonesia</span>
+      <span>Sinkronisasi cloud R2 dan kurasi AI otomatis dibuka pada Fase 3.</span>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
