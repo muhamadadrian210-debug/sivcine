@@ -557,9 +557,44 @@ button:disabled,
 
 .gallery-card img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 240px;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center 48%;
+}
+
+.social-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  gap: 12px;
+}
+
+.gallery-social-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 160ms ease;
+}
+
+.gallery-social-link:hover {
+  color: var(--accent);
+}
+
+.section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.section-head-row .section-head {
+  margin-bottom: 0;
 }
 
 .gallery-card-meta {
@@ -924,7 +959,8 @@ button:disabled,
   .install-list,
   .feature-grid,
   .hub-grid,
-  .gallery-showcase-grid {
+  .gallery-showcase-grid,
+  .social-row {
     grid-template-columns: minmax(0, 1fr);
   }
 

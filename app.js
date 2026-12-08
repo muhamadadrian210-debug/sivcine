@@ -1,4 +1,6 @@
 (() => {
+  const STORAGE_KEY = 'sivcine_community_uploads_v1';
+
   // Interactive LUT preview on Beranda
   const lutPresets = {
     fuji: { label: 'Fuji Eterna', filter: 'contrast(1.04) saturate(1.06)' },
@@ -126,7 +128,109 @@
     }
   }
 
-  // Upload Foto & Galeri Komunitas (upload.html)
+  // Shared community gallery helpers
+  function loadSavedUploads() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUploads(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function buildSocialMeta(platform, rawHandle) {
+    const clean = String(rawHandle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
+    if (!clean) return null;
+    if (platform === 'tiktok') {
+      return { text: `TikTok @${clean}`, href: `https://www.tiktok.com/@${clean}` };
+    }
+    if (platform === 'x') {
+      return { text: `X @${clean}`, href: `https://x.com/${clean}` };
+    }
+    if (platform === 'threads') {
+      return { text: `Threads @${clean}`, href: `https://www.threads.net/@${clean}` };
+    }
+    return { text: `IG @${clean}`, href: `https://instagram.com/${clean}` };
+  }
+
+  function createGalleryCard(item, allowDelete, onDeleteDone) {
+    const card = document.createElement('article');
+    card.className = 'gallery-card';
+    card.setAttribute('data-user-upload', '1');
+
+    const img = document.createElement('img');
+    img.src = item.dataUrl;
+    img.alt = `${item.handle} dengan ${item.device}`;
+    img.width = 960;
+    img.height = 1200;
+
+    const meta = document.createElement('div');
+    meta.className = 'gallery-card-meta';
+
+    const h3 = document.createElement('h3');
+    h3.textContent = item.handle;
+
+    const devP = document.createElement('p');
+    devP.textContent = item.caption ? `${item.device} - ${item.caption}` : item.device;
+
+    const lutSpan = document.createElement('span');
+    lutSpan.className = 'gallery-lut';
+    lutSpan.textContent = item.lut;
+
+    meta.appendChild(h3);
+    meta.appendChild(devP);
+    meta.appendChild(lutSpan);
+
+    const socialInfo = buildSocialMeta(item.socialPlatform || 'ig', item.socialHandle);
+    if (socialInfo) {
+      const a = document.createElement('a');
+      a.className = 'gallery-social-link';
+      a.href = socialInfo.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = socialInfo.text;
+      meta.appendChild(a);
+    }
+
+    if (allowDelete) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'gallery-delete-btn';
+      delBtn.textContent = 'Hapus dari pratinjau';
+      delBtn.addEventListener('click', () => {
+        const next = loadSavedUploads().filter((u) => u.id !== item.id);
+        saveUploads(next);
+        if (onDeleteDone) onDeleteDone();
+      });
+      meta.appendChild(delBtn);
+    }
+
+    card.appendChild(img);
+    card.appendChild(meta);
+    return card;
+  }
+
+  // Render compact showcase on Beranda (max 3 total cards)
+  const homeGrid = document.getElementById('home-community-grid');
+  if (homeGrid) {
+    homeGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
+    const uploads = loadSavedUploads().slice(0, 2);
+    uploads.forEach((item) => {
+      const card = createGalleryCard(item, false, null);
+      homeGrid.insertBefore(card, homeGrid.firstChild);
+    });
+  }
+
+  // Upload Foto & full Etalase Galeri (upload.html)
   const uploadForm = document.getElementById('upload-form');
   const photoInput = document.getElementById('photo-input');
   const dropzone = document.getElementById('dropzone');
@@ -136,7 +240,6 @@
   const galleryGrid = document.getElementById('community-gallery-grid');
 
   if (uploadForm && photoInput && dropzone && galleryGrid) {
-    const STORAGE_KEY = 'sivcine_community_uploads_v1';
     let pendingDataUrl = null;
     let previewImg = null;
 
@@ -223,68 +326,11 @@
       handleSelectedFile(file);
     });
 
-    function loadSavedUploads() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveUploads(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
     function renderSavedUploads() {
       galleryGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
       const list = loadSavedUploads();
       list.forEach((item) => {
-        const card = document.createElement('article');
-        card.className = 'gallery-card';
-        card.setAttribute('data-user-upload', '1');
-
-        const img = document.createElement('img');
-        img.src = item.dataUrl;
-        img.alt = `${item.handle} dengan ${item.device}`;
-        img.width = 960;
-        img.height = 1200;
-
-        const meta = document.createElement('div');
-        meta.className = 'gallery-card-meta';
-
-        const h3 = document.createElement('h3');
-        h3.textContent = item.handle;
-
-        const devP = document.createElement('p');
-        devP.textContent = item.caption ? `${item.device} - ${item.caption}` : item.device;
-
-        const lutSpan = document.createElement('span');
-        lutSpan.className = 'gallery-lut';
-        lutSpan.textContent = item.lut;
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'gallery-delete-btn';
-        delBtn.textContent = 'Hapus dari pratinjau';
-        delBtn.addEventListener('click', () => {
-          const next = loadSavedUploads().filter((u) => u.id !== item.id);
-          saveUploads(next);
-          renderSavedUploads();
-        });
-
-        meta.appendChild(h3);
-        meta.appendChild(devP);
-        meta.appendChild(lutSpan);
-        meta.appendChild(delBtn);
-
-        card.appendChild(img);
-        card.appendChild(meta);
+        const card = createGalleryCard(item, true, renderSavedUploads);
         galleryGrid.insertBefore(card, galleryGrid.firstChild);
       });
     }
@@ -294,11 +340,15 @@
     uploadForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const handleInput = document.getElementById('creator-handle');
+      const socialPlatInput = document.getElementById('social-platform');
+      const socialHandleInput = document.getElementById('social-handle');
       const deviceInput = document.getElementById('upload-device');
       const lutSelect = document.getElementById('upload-lut');
       const captionInput = document.getElementById('upload-caption');
 
       const handle = handleInput ? handleInput.value.trim() : '';
+      const socialPlatform = socialPlatInput ? socialPlatInput.value : 'ig';
+      const socialHandle = socialHandleInput ? socialHandleInput.value.trim() : '';
       const device = deviceInput ? deviceInput.value.trim() : '';
       const lut = lutSelect ? lutSelect.value : 'SIVCINE Custom';
       const caption = captionInput ? captionInput.value.trim() : '';
@@ -307,16 +357,17 @@
         if (statusEl) statusEl.textContent = 'Pilih foto terlebih dahulu.';
         return;
       }
-      if (!handle || !device) {
-        if (statusEl) statusEl.textContent = 'Isi username kreator dan tipe HP.';
+      if (!handle || !device || !socialHandle) {
+        if (statusEl) statusEl.textContent = 'Isi nama kreator, akun sosmed, dan tipe HP.';
         return;
       }
 
-      const cleanHandle = handle.startsWith('@') ? handle : `@${handle}`;
       const list = loadSavedUploads();
       list.unshift({
         id: Date.now().toString(36),
-        handle: cleanHandle,
+        handle,
+        socialPlatform,
+        socialHandle,
         device,
         lut,
         caption,
@@ -336,7 +387,7 @@
         previewImg.removeAttribute('src');
       }
       if (dropPlaceholder) dropPlaceholder.hidden = false;
-      if (statusEl) statusEl.textContent = 'Foto ditampilkan di Etalase Galeri SIVCINE.';
+      if (statusEl) statusEl.textContent = 'Foto & akun sosmed ditampilkan di Etalase Komunitas.';
     });
   }
 })();
