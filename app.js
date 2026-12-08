@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = 'sivcine_community_uploads_v1';
+  const FB_STORAGE_KEY = 'sivcine_community_feedback_v1';
 
   // Interactive LUT preview on Beranda
   const lutPresets = {
@@ -129,18 +130,18 @@
   }
 
   // Shared community gallery helpers
-  function loadSavedUploads() {
+  function loadLocalList(key) {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
     }
   }
 
-  function saveUploads(list) {
+  function saveLocalList(key, list) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem(key, JSON.stringify(list));
       return true;
     } catch {
       return false;
@@ -150,15 +151,9 @@
   function buildSocialMeta(platform, rawHandle) {
     const clean = String(rawHandle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
     if (!clean) return null;
-    if (platform === 'tiktok') {
-      return { text: `TikTok @${clean}`, href: `https://www.tiktok.com/@${clean}` };
-    }
-    if (platform === 'x') {
-      return { text: `X @${clean}`, href: `https://x.com/${clean}` };
-    }
-    if (platform === 'threads') {
-      return { text: `Threads @${clean}`, href: `https://www.threads.net/@${clean}` };
-    }
+    if (platform === 'tiktok') return { text: `TikTok @${clean}`, href: `https://www.tiktok.com/@${clean}` };
+    if (platform === 'x') return { text: `X @${clean}`, href: `https://x.com/${clean}` };
+    if (platform === 'threads') return { text: `Threads @${clean}`, href: `https://www.threads.net/@${clean}` };
     return { text: `IG @${clean}`, href: `https://instagram.com/${clean}` };
   }
 
@@ -168,8 +163,15 @@
     card.setAttribute('data-user-upload', '1');
 
     const img = document.createElement('img');
-    img.src = item.dataUrl;
-    img.alt = `${item.handle} dengan ${item.device}`;
+    img.src = item.image_url || item.dataUrl;
+    const creator = item.creator_name || item.handle || 'Kreator';
+    const device = item.device_model || item.device || '';
+    const lut = item.lut_name || item.lut || 'SIVCINE';
+    const caption = item.caption || '';
+    const sPlat = item.social_platform || item.socialPlatform || 'ig';
+    const sHandle = item.social_handle || item.socialHandle || '';
+
+    img.alt = `${creator} dengan ${device}`;
     img.width = 960;
     img.height = 1200;
 
@@ -177,20 +179,20 @@
     meta.className = 'gallery-card-meta';
 
     const h3 = document.createElement('h3');
-    h3.textContent = item.handle;
+    h3.textContent = creator;
 
     const devP = document.createElement('p');
-    devP.textContent = item.caption ? `${item.device} - ${item.caption}` : item.device;
+    devP.textContent = caption ? `${device} - ${caption}` : device;
 
     const lutSpan = document.createElement('span');
     lutSpan.className = 'gallery-lut';
-    lutSpan.textContent = item.lut;
+    lutSpan.textContent = lut;
 
     meta.appendChild(h3);
     meta.appendChild(devP);
     meta.appendChild(lutSpan);
 
-    const socialInfo = buildSocialMeta(item.socialPlatform || 'ig', item.socialHandle);
+    const socialInfo = buildSocialMeta(sPlat, sHandle);
     if (socialInfo) {
       const a = document.createElement('a');
       a.className = 'gallery-social-link';
@@ -201,14 +203,14 @@
       meta.appendChild(a);
     }
 
-    if (allowDelete) {
+    if (allowDelete && item.isLocalOnly) {
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'gallery-delete-btn';
       delBtn.textContent = 'Hapus dari pratinjau';
       delBtn.addEventListener('click', () => {
-        const next = loadSavedUploads().filter((u) => u.id !== item.id);
-        saveUploads(next);
+        const next = loadLocalList(STORAGE_KEY).filter((u) => u.id !== item.id);
+        saveLocalList(STORAGE_KEY, next);
         if (onDeleteDone) onDeleteDone();
       });
       meta.appendChild(delBtn);
@@ -219,18 +221,38 @@
     return card;
   }
 
+  async function fetchServerGallery() {
+    try {
+      const res = await fetch('/api/gallery');
+      if (!res.ok) return { configured: false, items: [] };
+      return await res.json();
+    } catch {
+      return { configured: false, items: [] };
+    }
+  }
+
+  function formatKb(bytes) {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+
   // Render compact showcase on Beranda (max 3 total cards)
   const homeGrid = document.getElementById('home-community-grid');
   if (homeGrid) {
-    homeGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
-    const uploads = loadSavedUploads().slice(0, 2);
-    uploads.forEach((item) => {
-      const card = createGalleryCard(item, false, null);
-      homeGrid.insertBefore(card, homeGrid.firstChild);
-    });
+    (async () => {
+      const srv = await fetchServerGallery();
+      const combined = srv.configured && srv.items.length > 0
+        ? srv.items
+        : loadLocalList(STORAGE_KEY);
+      homeGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
+      combined.slice(0, 2).reverse().forEach((item) => {
+        const card = createGalleryCard(item, false, null);
+        homeGrid.insertBefore(card, homeGrid.firstChild);
+      });
+    })();
   }
 
-  // Upload Foto & full Etalase Galeri (upload.html)
+  // Upload Foto & Etalase Galeri (upload.html)
   const uploadForm = document.getElementById('upload-form');
   const photoInput = document.getElementById('photo-input');
   const dropzone = document.getElementById('dropzone');
@@ -240,24 +262,25 @@
   const galleryGrid = document.getElementById('community-gallery-grid');
 
   if (uploadForm && photoInput && dropzone && galleryGrid) {
-    let pendingDataUrl = null;
+    let pendingUploadPayload = null;
     let previewImg = null;
 
-    function downscaleImageToDataUrl(file, callback) {
+    // Visually-lossless WebP encoder: max 2048px edge, q=0.92 high-quality resampling
+    function compressVisuallyLossless(file, callback) {
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 960;
+          const maxEdge = 2048;
           let w = img.naturalWidth;
           let h = img.naturalHeight;
-          if (w > maxDim || h > maxDim) {
+          if (w > maxEdge || h > maxEdge) {
             if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
+              h = Math.round((h * maxEdge) / w);
+              w = maxEdge;
             } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
+              w = Math.round((w * maxEdge) / h);
+              h = maxEdge;
             }
           }
           const canvas = document.createElement('canvas');
@@ -265,11 +288,17 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
-            callback(reader.result, img.naturalWidth, img.naturalHeight);
+            callback(String(reader.result || ''), img.naturalWidth, img.naturalHeight);
             return;
           }
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.84), img.naturalWidth, img.naturalHeight);
+          let outUrl = canvas.toDataURL('image/webp', 0.92);
+          if (!outUrl.startsWith('data:image/webp')) {
+            outUrl = canvas.toDataURL('image/jpeg', 0.93);
+          }
+          callback(outUrl, w, h);
         };
         img.src = String(reader.result || '');
       };
@@ -286,8 +315,10 @@
         if (statusEl) statusEl.textContent = 'Ukuran foto melebihi batas 15 MB.';
         return;
       }
-      downscaleImageToDataUrl(file, (dataUrl, origW, origH) => {
-        pendingDataUrl = dataUrl;
+      if (statusEl) statusEl.textContent = 'Mengompresi WebP visually-lossless…';
+      compressVisuallyLossless(file, (dataUrl, outW, outH) => {
+        const outBytes = Math.round((dataUrl.length * 3) / 4);
+        pendingUploadPayload = { dataUrl, width: outW, height: outH };
         if (!previewImg) {
           previewImg = document.createElement('img');
           previewImg.className = 'upload-preview-img';
@@ -297,8 +328,9 @@
         previewImg.src = dataUrl;
         previewImg.hidden = false;
         if (dropPlaceholder) dropPlaceholder.hidden = true;
-        if (metaLabel) metaLabel.textContent = `${file.name} (${origW}x${origH})`;
-        if (statusEl) statusEl.textContent = `Foto siap: ${origW}x${origH}`;
+        const sizeLabel = `${formatKb(file.size)} -> ${formatKb(outBytes)} WebP (${outW}x${outH})`;
+        if (metaLabel) metaLabel.textContent = sizeLabel;
+        if (statusEl) statusEl.textContent = `Siap unggah: ${sizeLabel}`;
       });
     }
 
@@ -326,18 +358,21 @@
       handleSelectedFile(file);
     });
 
-    function renderSavedUploads() {
+    async function refreshGalleryGrid() {
       galleryGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
-      const list = loadSavedUploads();
-      list.forEach((item) => {
-        const card = createGalleryCard(item, true, renderSavedUploads);
+      const srv = await fetchServerGallery();
+      const serverItems = srv.items || [];
+      const localItems = loadLocalList(STORAGE_KEY).map((i) => ({ ...i, isLocalOnly: true }));
+      const combined = [...serverItems, ...localItems];
+      combined.reverse().forEach((item) => {
+        const card = createGalleryCard(item, Boolean(item.isLocalOnly), refreshGalleryGrid);
         galleryGrid.insertBefore(card, galleryGrid.firstChild);
       });
     }
 
-    renderSavedUploads();
+    refreshGalleryGrid();
 
-    uploadForm.addEventListener('submit', (e) => {
+    uploadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const handleInput = document.getElementById('creator-handle');
       const socialPlatInput = document.getElementById('social-platform');
@@ -345,49 +380,204 @@
       const deviceInput = document.getElementById('upload-device');
       const lutSelect = document.getElementById('upload-lut');
       const captionInput = document.getElementById('upload-caption');
+      const trapInput = document.getElementById('upload-hp-trap');
+      const submitBtn = document.getElementById('btn-submit-photo');
 
-      const handle = handleInput ? handleInput.value.trim() : '';
+      const creatorName = handleInput ? handleInput.value.trim() : '';
       const socialPlatform = socialPlatInput ? socialPlatInput.value : 'ig';
       const socialHandle = socialHandleInput ? socialHandleInput.value.trim() : '';
-      const device = deviceInput ? deviceInput.value.trim() : '';
-      const lut = lutSelect ? lutSelect.value : 'SIVCINE Custom';
+      const deviceModel = deviceInput ? deviceInput.value.trim() : '';
+      const lutName = lutSelect ? lutSelect.value : 'SIVCINE Custom';
       const caption = captionInput ? captionInput.value.trim() : '';
+      const trapVal = trapInput ? trapInput.value : '';
 
-      if (!pendingDataUrl) {
+      if (!pendingUploadPayload) {
         if (statusEl) statusEl.textContent = 'Pilih foto terlebih dahulu.';
         return;
       }
-      if (!handle || !device || !socialHandle) {
+      if (!creatorName || !deviceModel || !socialHandle) {
         if (statusEl) statusEl.textContent = 'Isi nama kreator, akun sosmed, dan tipe HP.';
         return;
       }
 
-      const list = loadSavedUploads();
-      list.unshift({
-        id: Date.now().toString(36),
-        handle,
-        socialPlatform,
-        socialHandle,
-        device,
-        lut,
-        caption,
-        dataUrl: pendingDataUrl
-      });
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Mengirim ke Kurator AI & Database…';
 
-      if (!saveUploads(list.slice(0, 12))) {
-        if (statusEl) statusEl.textContent = 'Memori browser penuh. Hapus sebagian foto pratinjau.';
-        return;
+      let savedToServer = false;
+      try {
+        const resp = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            creatorName,
+            socialPlatform,
+            socialHandle,
+            deviceModel,
+            lutName,
+            caption,
+            width: pendingUploadPayload.width,
+            height: pendingUploadPayload.height,
+            imageDataUrl: pendingUploadPayload.dataUrl,
+            website_hp_trap: trapVal
+          })
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          savedToServer = true;
+          if (statusEl) statusEl.textContent = `Lolos AI & tersimpan: ${data.reason || 'Tayang di galeri!'}`;
+        } else if (data.status === 'rejected') {
+          if (statusEl) statusEl.textContent = `Ditolak Kurator AI: ${data.reason}`;
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+      } catch {
+        // Fallback to browser preview if DATABASE_URL env isn't wired yet
       }
 
-      renderSavedUploads();
-      pendingDataUrl = null;
+      if (!savedToServer) {
+        const list = loadLocalList(STORAGE_KEY);
+        list.unshift({
+          id: Date.now().toString(36),
+          creator_name: creatorName,
+          social_platform: socialPlatform,
+          social_handle: socialHandle,
+          device_model: deviceModel,
+          lut_name: lutName,
+          caption,
+          dataUrl: pendingUploadPayload.dataUrl,
+          isLocalOnly: true
+        });
+        saveLocalList(STORAGE_KEY, list.slice(0, 8));
+        if (statusEl) statusEl.textContent = 'Tersimpan di pratinjau browser (DATABASE_URL belum dipasang di Vercel).';
+      }
+
+      await refreshGalleryGrid();
+      pendingUploadPayload = null;
       uploadForm.reset();
       if (previewImg) {
         previewImg.hidden = true;
         previewImg.removeAttribute('src');
       }
       if (dropPlaceholder) dropPlaceholder.hidden = false;
-      if (statusEl) statusEl.textContent = 'Foto & akun sosmed ditampilkan di Etalase Komunitas.';
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  }
+
+  // Community Feedback & Feature Request form (upload.html)
+  const fbForm = document.getElementById('feedback-form');
+  const fbListEl = document.getElementById('feedback-list');
+  const fbStatusEl = document.getElementById('feedback-status');
+
+  if (fbForm && fbListEl) {
+    const catLabels = {
+      fitur: 'Request Fitur Kamera',
+      lut: 'Request LUT Warna Baru',
+      saran: 'Saran UI / Galeri',
+      bug: 'Laporan Bug Perangkat'
+    };
+
+    function createFeedbackCard(item) {
+      const card = document.createElement('article');
+      card.className = 'feedback-card';
+      card.setAttribute('data-fb-card', '1');
+
+      const h3 = document.createElement('h3');
+      const handleSuffix = item.social_handle ? ` (${item.social_handle})` : '';
+      const deviceSuffix = item.device_model ? ` | ${item.device_model}` : '';
+      h3.textContent = `${item.sender_name}${handleSuffix}${deviceSuffix}`;
+
+      const msgP = document.createElement('p');
+      msgP.textContent = item.message;
+
+      const tag = document.createElement('span');
+      tag.className = 'feature-tag';
+      tag.textContent = catLabels[item.category] || 'Masukan Komunitas';
+
+      card.appendChild(h3);
+      card.appendChild(msgP);
+      card.appendChild(tag);
+      return card;
+    }
+
+    async function refreshFeedbackList() {
+      let items = [];
+      try {
+        const res = await fetch('/api/feedback');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.configured) items = data.items || [];
+        }
+      } catch {
+        // Fallback below
+      }
+      if (items.length === 0) {
+        items = loadLocalList(FB_STORAGE_KEY);
+      }
+      fbListEl.querySelectorAll('[data-fb-card="1"]').forEach((el) => el.remove());
+      items.slice(0, 6).reverse().forEach((item) => {
+        fbListEl.insertBefore(createFeedbackCard(item), fbListEl.firstChild);
+      });
+    }
+
+    refreshFeedbackList();
+
+    fbForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('fb-name');
+      const socialInput = document.getElementById('fb-social');
+      const catSelect = document.getElementById('fb-category');
+      const devInput = document.getElementById('fb-device');
+      const msgInput = document.getElementById('fb-message');
+      const trapInput = document.getElementById('fb-hp-trap');
+      const btn = document.getElementById('btn-submit-feedback');
+
+      const senderName = nameInput ? nameInput.value.trim() : '';
+      const socialHandle = socialInput ? socialInput.value.trim() : '';
+      const category = catSelect ? catSelect.value : 'saran';
+      const deviceModel = devInput ? devInput.value.trim() : '';
+      const message = msgInput ? msgInput.value.trim() : '';
+      const trap = trapInput ? trapInput.value : '';
+
+      if (!senderName || message.length < 4) {
+        if (fbStatusEl) fbStatusEl.textContent = 'Isi nama dan masukan minimal 4 karakter.';
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (fbStatusEl) fbStatusEl.textContent = 'Mengirim masukan…';
+
+      let posted = false;
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            senderName,
+            socialHandle,
+            category,
+            deviceModel,
+            message,
+            website_hp_trap: trap
+          })
+        });
+        if (res.ok) {
+          posted = true;
+          if (fbStatusEl) fbStatusEl.textContent = 'Terima kasih! Masukan tersimpan ke database.';
+        }
+      } catch {
+        // Local fallback below
+      }
+
+      if (!posted) {
+        const local = loadLocalList(FB_STORAGE_KEY);
+        local.unshift({ sender_name: senderName, social_handle: socialHandle, category, device_model: deviceModel, message });
+        saveLocalList(FB_STORAGE_KEY, local.slice(0, 10));
+        if (fbStatusEl) fbStatusEl.textContent = 'Masukan tercatat di pratinjau lokal (pasang DATABASE_URL di Vercel untuk simpan permanen).';
+      }
+
+      await refreshFeedbackList();
+      fbForm.reset();
+      if (btn) btn.disabled = false;
     });
   }
 })();

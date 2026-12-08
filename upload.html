@@ -136,8 +136,10 @@
               <input id="upload-caption" class="field-input" type="text" maxlength="90" placeholder="Misal: Foto malam f/1.8 tanpa edit tambahan">
             </div>
 
+            <input id="upload-hp-trap" class="hp-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
             <div class="upload-actions">
-              <button type="submit" class="btn-primary">Tampilkan di Galeri</button>
+              <button id="btn-submit-photo" type="submit" class="btn-primary">Kirim ke Kurator AI &amp; Galeri</button>
               <span id="upload-status" class="upload-status" aria-live="polite"></span>
             </div>
           </div>
@@ -149,7 +151,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Etalase Galeri SIVCINE</h2>
-          <p>Foto unggulan asli dari SIVCINE serta hasil unggahan Anda di sesi browser ini.</p>
+          <p>Foto komunitas yang lolos filter otomatis AI Vision plus sampel resmi SIVCINE.</p>
         </div>
 
         <div id="community-gallery-grid" class="gallery-showcase-grid">
@@ -165,12 +167,72 @@
         </div>
       </div>
     </section>
+
+    <section id="masukan" class="section-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Masukan &amp; saran komunitas</h2>
+          <p>Usulkan fitur kamera, request LUT baru, atau laporkan kendala di HP Anda agar SIVCINE makin siap dipakai harian.</p>
+        </div>
+
+        <div class="feedback-layout">
+          <form id="feedback-form" class="feedback-form" novalidate>
+            <div class="social-row">
+              <div class="field-group">
+                <label for="fb-name">Nama / Panggilan</label>
+                <input id="fb-name" class="field-input" type="text" maxlength="40" placeholder="Rama" required>
+              </div>
+              <div class="field-group">
+                <label for="fb-social">IG / Sosmed (opsional)</label>
+                <input id="fb-social" class="field-input" type="text" maxlength="48" placeholder="@rama.shoot">
+              </div>
+            </div>
+
+            <div class="social-row">
+              <div class="field-group">
+                <label for="fb-category">Kategori masukan</label>
+                <select id="fb-category" class="field-input">
+                  <option value="fitur">Request Fitur Kamera</option>
+                  <option value="lut">Request LUT Warna Baru</option>
+                  <option value="saran">Saran UI / Galeri</option>
+                  <option value="bug">Laporan Bug Perangkat</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="fb-device">Tipe HP (opsional)</label>
+                <input id="fb-device" class="field-input" type="text" maxlength="64" placeholder="Redmi Note 14 Pro 5G">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="fb-message">Masukan atau saran Anda</label>
+              <textarea id="fb-message" class="field-input field-textarea" maxlength="400" placeholder="Misal: Tambahkan preset CineStill 50D dan dukungan fokus 0.6x..." required></textarea>
+            </div>
+
+            <input id="fb-hp-trap" class="hp-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="upload-actions">
+              <button id="btn-submit-feedback" type="submit" class="btn-primary">Kirim Masukan</button>
+              <span id="feedback-status" class="upload-status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div id="feedback-list" class="feedback-list" aria-live="polite">
+            <article class="feedback-card">
+              <h3>Adrian (@sivcine.id)</h3>
+              <p>Tuliskan fitur atau preset LUT yang paling Anda butuhkan untuk versi berikutnya.</p>
+              <span class="feature-tag">Catatan Tim SIVCINE</span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>SIVCINE v1.5.0 oleh PT Sivilize Corp Indonesia</span>
-      <span>Sinkronisasi cloud R2 dan kurasi AI otomatis dibuka pada Fase 3.</span>
+      <span>Kompresi WebP visually-lossless, Neon Postgres, &amp; kurator AI Gemini Flash.</span>
     </div>
   </footer>
 
