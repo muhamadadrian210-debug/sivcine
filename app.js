@@ -2,6 +2,61 @@
   const STORAGE_KEY = 'sivcine_community_uploads_v1';
   const FB_STORAGE_KEY = 'sivcine_community_feedback_v1';
 
+  // Anti-inspect & image drag deterrence (preserves input/textarea copy-paste)
+  document.addEventListener('contextmenu', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('dragstart', (e) => {
+    if (e.target && e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const k = String(e.key || '').toUpperCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    if (
+      k === 'F12' ||
+      (ctrlOrMeta && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
+      (ctrlOrMeta && (k === 'U' || k === 'S')) ||
+      (e.metaKey && e.altKey && (k === 'I' || k === 'J' || k === 'C' || k === 'U'))
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  let shieldEl = null;
+  function updateInspectShield() {
+    const isDesktop = window.matchMedia && window.matchMedia('(pointer: fine)').matches && window.screen.width >= 900;
+    if (!isDesktop) return;
+    const widthGap = window.outerWidth - window.innerWidth > 160;
+    const heightGap = window.outerHeight - window.innerHeight > 180;
+    const detected = widthGap || heightGap;
+    const mainEl = document.querySelector('main');
+    if (detected) {
+      if (!shieldEl) {
+        shieldEl = document.createElement('div');
+        shieldEl.className = 'inspect-shield';
+        const msg = document.createElement('p');
+        msg.textContent = 'Inspect Element dinonaktifkan untuk halaman SIVCINE.';
+        shieldEl.appendChild(msg);
+        document.body.appendChild(shieldEl);
+      }
+      shieldEl.hidden = false;
+      if (mainEl) mainEl.classList.add('is-shielded');
+    } else {
+      if (shieldEl) shieldEl.hidden = true;
+      if (mainEl) mainEl.classList.remove('is-shielded');
+    }
+  }
+  window.addEventListener('resize', updateInspectShield);
+  setInterval(updateInspectShield, 1200);
+  updateInspectShield();
+
   // Interactive LUT preview on Beranda
   const lutPresets = {
     fuji: { label: 'Fuji Eterna', filter: 'contrast(1.04) saturate(1.06)' },
