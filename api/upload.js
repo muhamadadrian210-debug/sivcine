@@ -1,5 +1,11 @@
 import crypto from 'node:crypto';
-import { cleanText, getSql } from './_db.js';
+import { getSql } from './_db.js';
+import {
+  checkRateLimit,
+  isJsonRequest,
+  sanitizeStrictText,
+  verifyImageMagicBytes
+} from './_security.js';
 
 async function moderatePhotoWithGemini(base64Data, mimeType) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -45,7 +51,7 @@ async function moderatePhotoWithGemini(base64Data, mimeType) {
     const parsed = JSON.parse(rawText);
     return {
       approved: Boolean(parsed.approved),
-      reason: cleanText(parsed.reason || 'Dicek oleh kurator AI Gemini.', 150)
+      reason: sanitizeStrictText(parsed.reason || 'Dicek oleh kurator AI Gemini.', 150)
     };
   } catch {
     return { approved: true, reason: 'Foto tervalidasi kurator.' };
@@ -89,6 +95,14 @@ export default async function handler(req, res) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  if (!isJsonRequest(req)) {
+    res.status(415).json({ error: 'Content-Type harus application/json.' });
+    return;
+  }
+  if (!checkRateLimit(req, 'upload', 8, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Terlalu banyak unggahan. Coba lagi beberapa menit.' });
+    return;
+  }
 
   const db = getSql();
   if (!db) {
@@ -105,15 +119,15 @@ export default async function handler(req, res) {
     return;
   }
 
-  const creatorName = cleanText(body.creatorName, 40);
+  const creatorName = sanitizeStrictText(body.creatorName, 40);
   const allowedPlatforms = new Set(['ig', 'tiktok', 'x', 'threads']);
   const socialPlatform = allowedPlatforms.has(body.socialPlatform) ? body.socialPlatform : 'ig';
-  const socialHandle = cleanText(body.socialHandle, 48).replace(/[^a-zA-Z0-9._@]/g, '');
-  const deviceModel = cleanText(body.deviceModel, 64);
-  const lutName = cleanText(body.lutName || 'SIVCINE Custom', 64);
-  const caption = cleanText(body.caption || '', 140);
-  const width = Math.max(0, Math.min(12000, Number(body.width) || 0));
-  const height = Math.max(0, Math.min(12000, Number(body.height) || 0));
+  const socialHandle = sanitizeStrictText(body.socialHandle, 48).replace(/[^a-zA-Z0-9._@]/g, '');
+  const deviceModel = sanitizeStrictText(body.deviceModel, 64);
+  const lutName = sanitizeStrictText(body.lutName || 'SIVCINE Custom', 64);
+  const caption = sanitizeStrictText(body.caption || '', 140);
+  const width = Math.max(0, Math.min(12000, Math.trunc(Number(body.width) || 0)));
+  const height = Math.max(0, Math.min(12000, Math.trunc(Number(body.height) || 0)));
   const imageDataUrl = String(body.imageDataUrl || '');
 
   const match = imageDataUrl.match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
@@ -124,9 +138,13 @@ export default async function handler(req, res) {
 
   const mimeType = match[1];
   const base64Data = match[2];
+  if (!verifyImageMagicBytes(base64Data, mimeType)) {
+    res.status(400).json({ error: 'Signature biner gambar tidak valid atau file disamarkan.' });
+    return;
+  }
   const approxBytes = Math.floor((base64Data.length * 3) / 4);
-  if (approxBytes > 5 * 1024 * 1024) {
-    res.status(413).json({ error: 'Ukuran gambar setelah kompresi melebihi 5 MB.' });
+  if (approxBytes < 128 || approxBytes > 5 * 1024 * 1024) {
+    res.status(413).json({ error: 'Ukuran gambar harus di antara 128 byte hingga 5 MB.' });
     return;
   }
 

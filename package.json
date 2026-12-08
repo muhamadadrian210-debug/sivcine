@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node --check api/_db.js api/gallery.js api/upload.js api/feedback.js"
+    "build": "node --check api/_db.js api/_security.js api/gallery.js api/upload.js api/feedback.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4"

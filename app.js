@@ -148,8 +148,23 @@
     }
   }
 
+  function safeText(val, maxLen) {
+    return String(val || '')
+      .replace(/[\u0000-\u001F\u007F<>]/g, ' ')
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function isSafeImageUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) return false;
+    if (u.startsWith('https://res.cloudinary.com/')) return true;
+    if (u.startsWith('samples/')) return true;
+    return /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u);
+  }
+
   function buildSocialMeta(platform, rawHandle) {
-    const clean = String(rawHandle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '');
+    const clean = String(rawHandle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._]/g, '').slice(0, 36);
     if (!clean) return null;
     if (platform === 'tiktok') return { text: `TikTok @${clean}`, href: `https://www.tiktok.com/@${clean}` };
     if (platform === 'x') return { text: `X @${clean}`, href: `https://x.com/${clean}` };
@@ -158,18 +173,22 @@
   }
 
   function createGalleryCard(item, allowDelete, onDeleteDone) {
+    if (!item || typeof item !== 'object') return null;
+    const rawImgSrc = item.image_url || item.dataUrl;
+    if (!isSafeImageUrl(rawImgSrc)) return null;
+
     const card = document.createElement('article');
     card.className = 'gallery-card';
     card.setAttribute('data-user-upload', '1');
 
     const img = document.createElement('img');
-    img.src = item.image_url || item.dataUrl;
-    const creator = item.creator_name || item.handle || 'Kreator';
-    const device = item.device_model || item.device || '';
-    const lut = item.lut_name || item.lut || 'SIVCINE';
-    const caption = item.caption || '';
-    const sPlat = item.social_platform || item.socialPlatform || 'ig';
-    const sHandle = item.social_handle || item.socialHandle || '';
+    img.src = rawImgSrc;
+    const creator = safeText(item.creator_name || item.handle || 'Kreator', 40);
+    const device = safeText(item.device_model || item.device || '', 64);
+    const lut = safeText(item.lut_name || item.lut || 'SIVCINE', 64);
+    const caption = safeText(item.caption || '', 140);
+    const sPlat = String(item.social_platform || item.socialPlatform || 'ig');
+    const sHandle = safeText(item.social_handle || item.socialHandle || '', 48);
 
     img.alt = `${creator} dengan ${device}`;
     img.width = 960;
@@ -247,7 +266,7 @@
       homeGrid.querySelectorAll('[data-user-upload="1"]').forEach((el) => el.remove());
       combined.slice(0, 2).reverse().forEach((item) => {
         const card = createGalleryCard(item, false, null);
-        homeGrid.insertBefore(card, homeGrid.firstChild);
+        if (card) homeGrid.insertBefore(card, homeGrid.firstChild);
       });
     })();
   }
@@ -366,7 +385,7 @@
       const combined = [...serverItems, ...localItems];
       combined.reverse().forEach((item) => {
         const card = createGalleryCard(item, Boolean(item.isLocalOnly), refreshGalleryGrid);
-        galleryGrid.insertBefore(card, galleryGrid.firstChild);
+        if (card) galleryGrid.insertBefore(card, galleryGrid.firstChild);
       });
     }
 
@@ -482,12 +501,15 @@
       card.setAttribute('data-fb-card', '1');
 
       const h3 = document.createElement('h3');
-      const handleSuffix = item.social_handle ? ` (${item.social_handle})` : '';
-      const deviceSuffix = item.device_model ? ` | ${item.device_model}` : '';
-      h3.textContent = `${item.sender_name}${handleSuffix}${deviceSuffix}`;
+      const cleanName = safeText(item.sender_name, 40);
+      const cleanHandle = safeText(item.social_handle, 48);
+      const cleanDev = safeText(item.device_model, 64);
+      const handleSuffix = cleanHandle ? ` (${cleanHandle})` : '';
+      const deviceSuffix = cleanDev ? ` | ${cleanDev}` : '';
+      h3.textContent = `${cleanName}${handleSuffix}${deviceSuffix}`;
 
       const msgP = document.createElement('p');
-      msgP.textContent = item.message;
+      msgP.textContent = safeText(item.message, 400);
 
       const tag = document.createElement('span');
       tag.className = 'feature-tag';

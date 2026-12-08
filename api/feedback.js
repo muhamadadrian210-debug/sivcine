@@ -1,4 +1,5 @@
-import { cleanText, getSql } from './_db.js';
+import { getSql } from './_db.js';
+import { checkRateLimit, isJsonRequest, sanitizeStrictText } from './_security.js';
 
 export default async function handler(req, res) {
   const db = getSql();
@@ -25,6 +26,14 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    if (!isJsonRequest(req)) {
+      res.status(415).json({ error: 'Content-Type harus application/json.' });
+      return;
+    }
+    if (!checkRateLimit(req, 'feedback', 10, 10 * 60 * 1000)) {
+      res.status(429).json({ error: 'Terlalu sering mengirim masukan. Coba lagi sebentar.' });
+      return;
+    }
     if (!db) {
       res.status(503).json({
         configured: false,
@@ -39,12 +48,12 @@ export default async function handler(req, res) {
       return;
     }
 
-    const senderName = cleanText(body.senderName, 40);
-    const socialHandle = cleanText(body.socialHandle || '', 48).replace(/[^a-zA-Z0-9._@]/g, '');
+    const senderName = sanitizeStrictText(body.senderName, 40);
+    const socialHandle = sanitizeStrictText(body.socialHandle || '', 48).replace(/[^a-zA-Z0-9._@]/g, '');
     const allowedCats = new Set(['saran', 'fitur', 'lut', 'bug']);
     const category = allowedCats.has(body.category) ? body.category : 'saran';
-    const deviceModel = cleanText(body.deviceModel || '', 64);
-    const message = cleanText(body.message, 400);
+    const deviceModel = sanitizeStrictText(body.deviceModel || '', 64);
+    const message = sanitizeStrictText(body.message, 400);
 
     if (!senderName || message.length < 4) {
       res.status(400).json({ error: 'Isi nama dan masukan minimal 4 karakter.' });
