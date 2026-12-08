@@ -22,6 +22,37 @@
     });
   });
 
+  // Mobile detached nav toggle
+  const menuBtn = document.getElementById('btn-menu-toggle');
+  const mobilePanel = document.getElementById('mobile-nav-panel');
+  if (menuBtn && mobilePanel) {
+    menuBtn.addEventListener('click', () => {
+      const open = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!open));
+      mobilePanel.hidden = open;
+    });
+    mobilePanel.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        menuBtn.setAttribute('aria-expanded', 'false');
+        mobilePanel.hidden = true;
+      });
+    });
+  }
+
+  // Feature category filter tabs
+  const tabs = document.querySelectorAll('.filter-tab');
+  const featureCards = document.querySelectorAll('.feature-card');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const cat = tab.getAttribute('data-cat');
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      featureCards.forEach((card) => {
+        const cardCat = card.getAttribute('data-cat');
+        card.hidden = !(cat === 'all' || cardCat === cat);
+      });
+    });
+  });
+
   function detectGpuRenderer() {
     try {
       const canvas = document.createElement('canvas');
@@ -71,10 +102,10 @@
       const customModel = modelInput && modelInput.value.trim() ? modelInput.value.trim() : null;
       const isFlagshipGpu = /Adreno \(TM\) (7|8)|Mali-G7|Immortalis|Xclipse/i.test(gpuText);
 
-      const tier = isFlagshipGpu ? '4K 60 NATIVE / GPU-SR READY' : '4K 60 GPU-SR & CINEMA 24FPS READY';
+      const tier = isFlagshipGpu ? '4K 60 NATIVE / GPU-SR READY' : '4K 60 GPU-SR & LIVE PHOTO READY';
       const targetName = customModel || (brand === 'xiaomi' ? 'Xiaomi / Redmi / Poco' : brand.toUpperCase());
 
-      let detail = `Profil ${targetName} siap menjalankan 3-Pass Optical Bokeh, 16 Sensor LUT, UHD 4K, dan RAW DNG.`;
+      let detail = `Profil ${targetName} siap menjalankan 3-Pass Optical Bokeh, 16 Sensor LUT, Live Photo + Galeri Studio, Pro Manual, dan RAW DNG.`;
       if (brand === 'xiaomi') {
         detail += ' Deteksi lensa auxiliary 0.6x HyperOS aktif otomatis di dalam aplikasi.';
       }
